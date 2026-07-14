@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPalindrome } from "./api.js";
+import { createPalindrome, resolveApiUrl } from "./api.js";
 
 describe("api client", () => {
   afterEach(() => {
@@ -19,9 +19,13 @@ describe("api client", () => {
     await createPalindrome("level");
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("http://localhost:3001/palindromes");
+    expect(url).toBe("/palindromes");
     expect(init.method).toBe("POST");
     expect(init.body).toBe(JSON.stringify({ word: "level" }));
+  });
+
+  it("uses same-origin requests by default", () => {
+    expect(resolveApiUrl()).toBe("");
   });
 });
 

@@ -11,7 +11,7 @@ export interface PalindromePage {
   total: number;
 }
 
-const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
+const CONFIGURED_API_URL = import.meta.env.VITE_API_URL?.trim();
 
 export async function listPalindromes(page: number, pageSize: number): Promise<PalindromePage> {
   const params = new URLSearchParams({
@@ -33,7 +33,7 @@ export async function createPalindrome(word: string): Promise<Palindrome> {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, init);
+  const response = await fetch(`${resolveApiUrl()}${path}`, init);
   const body = (await response.json()) as unknown;
 
   if (!response.ok) {
@@ -41,6 +41,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return body as T;
+}
+
+export function resolveApiUrl(): string {
+  if (CONFIGURED_API_URL) {
+    return CONFIGURED_API_URL.replace(/\/$/, "");
+  }
+
+  return "";
 }
 
 function getResponseError(body: unknown): string {
